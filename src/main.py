@@ -52,15 +52,23 @@ class ConfigTransformer(Transformer):
 
     def add(self, items):
         """Сложение чисел."""
+        self.check_numbers(items)
         return items[0] + items[1]
 
     def power(self, items):
         """Возведение в степень."""
+        self.check_numbers(items)
         return pow(items[0], items[1])
+
+    def check_numbers(self, items):
+        """Проверка типов операндов."""
+        if not all(isinstance(item, (int, float)) for item in items):
+            raise ValueError("Операнды должны быть числами")
 
     def start(self, items):
         """Возвращение всех констант."""
         return self.constants
+
 
 def convert(text):
     """Преобразование конфигурации в TOML."""
