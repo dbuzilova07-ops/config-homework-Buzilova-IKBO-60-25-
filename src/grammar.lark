@@ -1,0 +1,23 @@
+start: declaration*
+
+declaration: "let" NAME "=" value
+
+?value: NUMBER          -> number
+      | STRING          -> string
+      | array
+      | expression
+
+array: "[" [value (";" value)*] "]"
+
+expression: "#(" "+" operand operand ")"   -> add
+          | "#(" "pow" operand operand ")" -> power
+
+?operand: value
+        | NAME -> reference
+
+NAME: /[a-zA-Z][_a-zA-Z0-9]*/
+NUMBER: /[+-]?\d+/
+STRING: /'[^']*'/
+
+%import common.WS
+%ignore WS
