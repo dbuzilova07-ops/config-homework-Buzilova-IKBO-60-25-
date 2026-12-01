@@ -1,6 +1,10 @@
+import argparse
+import sys
 from pathlib import Path
 
+import tomli_w
 from lark import Lark, Transformer
+from lark.exceptions import LarkError
 
 
 GRAMMAR_PATH = Path(__file__).with_name("grammar.lark")
@@ -57,3 +61,29 @@ class ConfigTransformer(Transformer):
     def start(self, items):
         """Возвращение всех констант."""
         return self.constants
+
+def convert(text):
+    """Преобразование конфигурации в TOML."""
+    tree = parser.parse(text)
+    data = ConfigTransformer().transform(tree)
+    return tomli_w.dumps(data)
+
+
+def main():
+    """Запуск инструмента командной строки."""
+    cli = argparse.ArgumentParser()
+    cli.add_argument("-i", "--input", required=True)
+    args = cli.parse_args()
+
+    try:
+        text = Path(args.input).read_text(encoding="utf-8")
+        print(convert(text), end="")
+    except (OSError, LarkError, ValueError, TypeError) as error:
+        print(f"Ошибка: {error}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
